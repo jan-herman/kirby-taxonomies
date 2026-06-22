@@ -1,0 +1,6 @@
+label: taxonomies.terms.label
+type: pages
+empty: taxonomies.terms.empty
+info: '<code>{{ page.slug }}</code>'
+limit: 50
+batch: true

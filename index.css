@@ -1,0 +1,23 @@
+/* Hide slug in taxonomy creation dialog */
+.k-page-view:is([data-id="taxonomies"], [data-id^="taxonomies/"]) .k-field-name-slug .k-field-footer {
+    display: none;
+}
+
+/* Edit link in taxonomy field */
+.taxonomies-term-edit-link {
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    border-radius: var(--button-rounded);
+    color: inherit;
+
+    &:hover {
+        color: var(--color-text);
+    }
+
+    & .k-icon {
+        width: 1rem;
+        height: 1rem;
+    }
+}
