@@ -24,21 +24,46 @@ return [
         /** @var Pages $this */
 
         if ($uuids instanceof Terms) {
-            $uuids = $uuids->pluck('uuid');
+            $uuids = $uuids->uuids();
         }
 
-        $uuids = A::wrap($uuids);
-        $uuidsCount = count($uuids);
+        $uuids = array_values(array_filter(array_map(function ($uuid): string {
+            if (is_object($uuid) && method_exists($uuid, 'id')) {
+                $uuid = $uuid->id();
+            }
 
-        return $this->filter(function ($page) use ($taxonomy, $uuids, $uuidsCount, $all): bool {
-            $pageUuids = $page->terms($taxonomy)->uuids();
-            // $pageUuids = $page->termsField($taxonomy)->toTermUuids();
+            return str_replace('page://', '', (string)$uuid);
+        }, A::wrap($uuids))));
+
+        $uuidsLookup = array_fill_keys($uuids, true);
+        $uuidsCount = count($uuidsLookup);
+
+        if ($uuidsCount === 0) {
+            return $all ? $this->clone() : new Pages();
+        }
+
+        return $this->filter(function ($page) use ($taxonomy, $uuidsLookup, $uuidsCount, $all): bool {
+            $pageUuids = $page->termsField($taxonomy)->toTermUuids();
 
             if ($all) {
-                return count(array_intersect($pageUuids, $uuids)) === $uuidsCount;
-            } else {
-                return count(array_intersect($pageUuids, $uuids)) > 0;
+                $matches = 0;
+
+                foreach ($pageUuids as $uuid) {
+                    if (isset($uuidsLookup[$uuid]) && ++$matches === $uuidsCount) {
+                        return true;
+                    }
+                }
+
+                return false;
             }
+
+            foreach ($pageUuids as $uuid) {
+                if (isset($uuidsLookup[$uuid])) {
+                    return true;
+                }
+            }
+
+            return false;
         });
     },
 

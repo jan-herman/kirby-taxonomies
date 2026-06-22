@@ -20,6 +20,14 @@ return [
             return $default_field;
         }
 
+        static $field_names = [];
+
+        $cache_key = $this->blueprint()->name() . ':' . $taxonomy;
+
+        if (array_key_exists($cache_key, $field_names)) {
+            return $this->content()->get($field_names[$cache_key]);
+        }
+
         // find the field name by the custom "taxonomy" option
         $field_name = '';
         $fields = $this->blueprint()->fields();
@@ -30,6 +38,8 @@ return [
                 break;
             }
         }
+
+        $field_names[$cache_key] = $field_name;
 
         return $this->content()->get($field_name);
     },
